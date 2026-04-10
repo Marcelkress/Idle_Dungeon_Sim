@@ -27,11 +27,10 @@ public partial class AgentNavigatesToTargetAction : Action
     protected override Status OnUpdate()
     {
 //        Debug.Log(Vector3.Distance(Agent.Value.transform.position, navMeshAgent.destination));
-        
 
-        if (!Target.Value.transform)
+        if (Target.Value == null)
         { 
-            return Status.Failure;
+            return Status.Success;
         }
         
         if (Vector3.Distance(Agent.Value.transform.position, navMeshAgent.destination) < calculateNewPosThreshold)
