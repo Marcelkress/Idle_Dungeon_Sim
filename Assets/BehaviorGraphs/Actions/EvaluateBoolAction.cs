@@ -13,18 +13,21 @@ public partial class EvaluateBoolAction : Action
     
     protected override Status OnStart()
     {
+        if (treasure.Value.isBeingAttacked)
+        {
+            isTreasureSafe.Value = false;
+        }
+        else
+        {
+            isTreasureSafe.Value = true;
+        }
+        
         return Status.Running;
     }
 
     protected override Status OnUpdate()
     {
-        if (treasure.Value.isBeingAttacked)
-        {
-            isTreasureSafe.Value = false;
-            return Status.Success;
-        }
-        
-        return Status.Running;
+        return Status.Success;
     }
 
     protected override void OnEnd()

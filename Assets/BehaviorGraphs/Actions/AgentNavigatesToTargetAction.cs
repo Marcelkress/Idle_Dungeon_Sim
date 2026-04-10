@@ -37,7 +37,7 @@ public partial class AgentNavigatesToTargetAction : Action
         {
             Vector3 targetPos = Target.Value.GetComponent<Collider>().ClosestPoint(Agent.Value.transform.position);
             navMeshAgent.SetDestination(targetPos);
-            // Debug.Log("Set new target pos");
+            Debug.Log("Set new target pos");
         }
         else
         {

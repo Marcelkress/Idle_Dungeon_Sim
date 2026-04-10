@@ -5,10 +5,11 @@ using Action = Unity.Behavior.Action;
 using Unity.Properties;
 
 [Serializable, GeneratePropertyBag]
-[NodeDescription(name: "UpdateBool", story: "Update bool [Bool]", category: "Action", id: "9bb54a98a140f042210e894ff8cc153e")]
+[NodeDescription(name: "UpdateBool", story: "Update [Bool]", category: "Action", id: "9bb54a98a140f042210e894ff8cc153e")]
 public partial class UpdateBoolAction : Action
 {
     [SerializeReference] public BlackboardVariable<bool> Bool;
+
     protected override Status OnStart()
     {
         Debug.Log("Setting new val");
