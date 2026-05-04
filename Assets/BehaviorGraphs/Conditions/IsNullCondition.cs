@@ -10,15 +10,15 @@ public partial class IsNullCondition : Condition
 
     public override bool IsTrue()
     {
-            if (Object.Value == null)
-                return true;
-            else
-                return false;
+        if (Object.Value.transform == null)
+            return true;
         
+        return false;
     }
 
     public override void OnStart()
     {
+        IsTrue();
     }
 
     public override void OnEnd()

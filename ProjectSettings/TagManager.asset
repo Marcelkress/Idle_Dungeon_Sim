@@ -8,6 +8,7 @@ TagManager:
   - WalkTarget
   - Enemy
   - EnemyTarget
+  - Heal
   layers:
   - Default
   - TransparentFX

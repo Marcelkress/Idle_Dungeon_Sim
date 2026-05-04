@@ -17,6 +17,7 @@ public partial class SelfAttacksEnemyAction : Action
     [SerializeReference] public BlackboardVariable<bool> isTreasureSafe;
     [SerializeReference] public BlackboardVariable<TreasureHealth> treasureHealth;
     [SerializeReference] public BlackboardVariable<GameObject> currentTarget;
+    [SerializeReference] public BlackboardVariable<EventChannel> enemyKilledEvent;
 
     private float timer;
     private Collider[] hits;
@@ -38,11 +39,21 @@ public partial class SelfAttacksEnemyAction : Action
         timer += Time.deltaTime;
 
         hits = Physics.OverlapSphere(attackPoint.Value.position, attackRadius.Value, enemyLayerMask);
-
+        
         if (hits.Length == 0)
         {
+            //Debug.Log("No enemies");
             return hasEngagedEnemy ? Status.Success : Status.Failure;
         }
+
+        //Debug.Log(currentTarget.Value.name);
+        //Debug.Log(lookRot);
+        
+        lookRot = currentTarget.Value.transform.position - Agent.Value.transform.position;
+        Quaternion targetRotation = Quaternion.LookRotation(lookRot);
+        Vector3 targetEuler = targetRotation.eulerAngles;
+        Vector3 currentEuler = Agent.Value.transform.eulerAngles;
+        Agent.Value.transform.eulerAngles = new Vector3(currentEuler.x, targetEuler.y, currentEuler.z);
 
         hasEngagedEnemy = true;
 
@@ -55,11 +66,7 @@ public partial class SelfAttacksEnemyAction : Action
             }
         }
         
-        lookRot = currentTarget.Value.transform.position - Agent.Value.transform.position;
-        Quaternion targetRotation = Quaternion.LookRotation(lookRot);
-        Vector3 targetEuler = targetRotation.eulerAngles;
-        Vector3 currentEuler = Agent.Value.transform.eulerAngles;
-        Agent.Value.transform.eulerAngles = new Vector3(currentEuler.x, targetEuler.y, currentEuler.z);
+       
 
         if (timer < attackInterval)
             return Status.Running;
@@ -74,6 +81,7 @@ public partial class SelfAttacksEnemyAction : Action
 
                 if (enemyHealth.dead)
                 {
+                    enemyKilledEvent.Value.SendEventMessage();
                     return Status.Success;
                 }
             }

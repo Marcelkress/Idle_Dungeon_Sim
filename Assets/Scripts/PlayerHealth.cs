@@ -8,6 +8,7 @@ public class PlayerHealth : MonoBehaviour, IHealth
 {
     public int maxHealth = 20;
     public int currentHealth;
+    public int startingHealth;
     public bool dead;
     public Canvas canvas;
     public Slider healthSlider;
@@ -21,7 +22,7 @@ public class PlayerHealth : MonoBehaviour, IHealth
     {
         mainCam = Camera.main;
         dead = false;
-        currentHealth = maxHealth;
+        currentHealth = startingHealth;
         healthSlider.maxValue = maxHealth;
         healthSlider.DOValue(currentHealth, sliderSpeed);
     }
