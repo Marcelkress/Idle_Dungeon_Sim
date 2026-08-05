@@ -66,15 +66,13 @@ public partial class SelfAttacksEnemyAction : Action
             }
         }
         
-       
-
         if (timer < attackInterval)
             return Status.Running;
 
         timer = 0;
         foreach (var hit in hits)
         {
-            if (hit.TryGetComponent<EnemyHealth>(out var enemyHealth))
+            if (hit.TryGetComponent<EnemyHealth>(out var enemyHealth)) 
             {
                 Debug.Log("Attack");
                 enemyHealth.TakeDamage(damage.Value);

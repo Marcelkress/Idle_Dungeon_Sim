@@ -10,7 +10,7 @@ using UnityEngine.AI;
 public partial class AgentNavigatesToTargetAction : Action
 {
     [SerializeReference] public BlackboardVariable<GameObject> Agent;
-    [SerializeReference] public BlackboardVariable<GameObject> Enemy;
+    [SerializeReference] public BlackboardVariable<GameObject> Target;
     [SerializeReference] public BlackboardVariable<float> speed;
     [SerializeReference] public BlackboardVariable<float> calculateNewTargetThreshold;
     [SerializeReference] public BlackboardVariable<float> stopThreshold;
@@ -24,10 +24,9 @@ public partial class AgentNavigatesToTargetAction : Action
     private NavMeshPath treasurePath;
     private NavMeshPath enemyPathToTarget;
     
-    
     private float agentDistToTreasure;
     private float agentDistToEnemy;
-    private Vector3 enemyPos;
+    private Vector3 targetPos;
     private float enemyDistToTarget;
     
     protected override Status OnStart()
@@ -35,11 +34,11 @@ public partial class AgentNavigatesToTargetAction : Action
         navMeshAgent = Agent.Value.GetComponent<NavMeshAgent>();
         navMeshAgent.speed = speed;
 
-        if (Enemy.Value == null)
+        if (Target.Value == null)
             return Status.Success;
         
-        enemyPos = Enemy.Value.GetComponent<Collider>().ClosestPoint(Agent.Value.transform.position);
-        navMeshAgent.SetDestination(enemyPos);
+        targetPos = Target.Value.GetComponent<Collider>().ClosestPoint(Agent.Value.transform.position);
+        navMeshAgent.SetDestination(targetPos);
         
         pathToEnemy = navMeshAgent.path;
         agentDistToEnemy = 0;
@@ -55,7 +54,7 @@ public partial class AgentNavigatesToTargetAction : Action
         }
 
         navMeshAgent.SetDestination(treasureObj.Value.transform.position);
-            
+        
         treasurePath = navMeshAgent.path;
         agentDistToTreasure = 0;
 
@@ -69,7 +68,7 @@ public partial class AgentNavigatesToTargetAction : Action
             }
         }
 
-        if (!Enemy.Value.TryGetComponent<NavMeshAgent>(out var agent))
+        if (!Target.Value.TryGetComponent<NavMeshAgent>(out var agent))
             return Status.Running;
         
         enemyPathToTarget = agent.path;
@@ -91,12 +90,12 @@ public partial class AgentNavigatesToTargetAction : Action
     {
         
        // Debug.Log(Vector3.Distance(Agent.Value.transform.position, navMeshAgent.destination));
-        if (Enemy.Value == null) 
+        if (Target.Value == null) 
         {
             return Status.Success;
         }
         
-        enemyPos = Enemy.Value.GetComponent<Collider>().ClosestPoint(Agent.Value.transform.position);
+        targetPos = Target.Value.GetComponent<Collider>().ClosestPoint(Agent.Value.transform.position);
         
         float agentTimeToTreasure = agentDistToTreasure * speed;
         float agentTimeToEnemy = agentDistToEnemy;
@@ -105,7 +104,7 @@ public partial class AgentNavigatesToTargetAction : Action
        // if (agentTimeToEnemy <= enemyTimeToTarget)
         //{
             Debug.Log("Setting target to enemy");
-            navMeshTarget = enemyPos;
+            navMeshTarget = targetPos;
         //}
         /*
         else if (agentTimeToEnemy > enemyTimeToTarget && agentTimeToTreasure < enemyTimeToTarget)
@@ -124,15 +123,12 @@ public partial class AgentNavigatesToTargetAction : Action
         
         if (Vector3.Distance(Agent.Value.transform.position, navMeshAgent.destination) < calculateNewTargetThreshold)
         {
-            navMeshAgent.SetDestination(Enemy.Value.GetComponent<Collider>()
+            navMeshAgent.SetDestination(Target.Value.GetComponent<Collider>()
                 .ClosestPoint(Agent.Value.transform.position));
-            
-            //Debug.Log("Set new target pos");
         }
         
         if (Vector3.Distance(Agent.Value.transform.position, navMeshAgent.destination) < stopThreshold)
         {
-            Debug.Log("Successful heal");
             return Status.Success;
         }
             
